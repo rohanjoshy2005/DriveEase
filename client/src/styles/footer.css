@@ -1,0 +1,27 @@
+.footer {
+  background: #111827;
+  color: white;
+  padding: 50px 20px;
+  margin-top: 80px;
+}
+
+.footer-container {
+  max-width: 1200px;
+  margin: auto;
+  text-align: center;
+}
+
+.footer h2 {
+  margin-bottom: 15px;
+}
+
+.footer p {
+  color: #d1d5db;
+  line-height: 1.8;
+}
+
+.footer hr {
+  margin: 25px 0;
+  border: none;
+  border-top: 1px solid #374151;
+}

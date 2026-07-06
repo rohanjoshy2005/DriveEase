@@ -1,0 +1,267 @@
+.my-bookings-page {
+  padding: 80px 5%;
+  background: #f8fafc;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 1200px;
+  margin: auto;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 50px;
+}
+
+.page-header h1 {
+  font-size: 2.8rem;
+  margin-bottom: 10px;
+  color: #111827;
+}
+
+.page-header p {
+  color: #6b7280;
+}
+
+/* ===========================
+   Empty State
+=========================== */
+
+.empty-bookings {
+  min-height: 45vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.empty-bookings h2 {
+  font-size: 2rem;
+  color: #111827;
+}
+
+.empty-bookings p {
+  color: #6b7280;
+  font-size: 16px;
+}
+
+/* ===========================
+   Booking Cards
+=========================== */
+
+.booking-list {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.booking-card {
+  background: #ffffff;
+  border-radius: 20px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+}
+
+.booking-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.booking-content {
+  padding: 30px;
+}
+
+.booking-content h2 {
+  margin-bottom: 20px;
+  color: #111827;
+  font-size: 2rem;
+}
+
+.booking-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.booking-info p {
+  margin: 0;
+  font-size: 17px;
+  color: #374151;
+}
+
+.booking-info strong {
+  color: #111827;
+}
+
+/* ===========================
+   Status Section
+=========================== */
+
+.booking-status {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.status,
+.payment {
+  display: inline-block;
+  padding: 7px 18px;
+  border-radius: 25px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-left: 10px;
+}
+
+/* Booking Status */
+
+.pending {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.confirmed {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.ongoing {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.completed {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.cancelled {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* Car Status */
+
+.available {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.booked {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.maintenance {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+/* Payment Status */
+
+.paid {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.refunded {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.failed {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* ===========================
+   Buttons
+=========================== */
+
+.booking-actions {
+  display: flex;
+  gap: 15px;
+  margin-top: 30px;
+}
+
+.details-btn,
+.cancel-btn {
+  padding: 12px 24px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.details-btn {
+  background: #2563eb;
+  color: white;
+}
+
+.details-btn:hover {
+  background: #1d4ed8;
+}
+
+.cancel-btn {
+  background: #dc2626;
+  color: white;
+}
+
+.cancel-btn:hover {
+  background: #b91c1c;
+}
+
+/* ===========================
+   Responsive
+=========================== */
+
+@media (max-width: 900px) {
+  .booking-card {
+    grid-template-columns: 1fr;
+  }
+
+  .booking-card img {
+    height: 260px;
+  }
+
+  .booking-content {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .my-bookings-page {
+    padding: 60px 20px;
+  }
+
+  .page-header h1 {
+    font-size: 2rem;
+  }
+
+  .booking-content h2 {
+    font-size: 1.5rem;
+  }
+
+  .booking-actions {
+    flex-direction: column;
+  }
+
+  .details-btn,
+  .cancel-btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .empty-bookings h2 {
+    font-size: 1.6rem;
+  }
+}

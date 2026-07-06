@@ -1,0 +1,142 @@
+.booking-page {
+  min-height: 100vh;
+  background: #f5f7fb;
+  padding: 50px 0;
+}
+
+.booking-page .container {
+  width: 92%;
+  max-width: 1300px;
+  margin: auto;
+}
+
+.booking-page h1 {
+  text-align: center;
+  font-size: 38px;
+  margin-bottom: 40px;
+  color: #111827;
+}
+
+.booking-card {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 40px;
+  background: #fff;
+  padding: 35px;
+  border-radius: 20px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+}
+
+.booking-card img {
+  width: 100%;
+  height: 420px;
+  object-fit: cover;
+  border-radius: 16px;
+}
+
+.booking-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.booking-details h2 {
+  font-size: 34px;
+  color: #111827;
+  margin-bottom: 10px;
+}
+
+.booking-details p {
+  font-size: 24px;
+  color: #2563eb;
+  font-weight: bold;
+  margin-bottom: 25px;
+}
+
+.booking-details label {
+  margin-top: 15px;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.booking-details input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  font-size: 15px;
+  outline: none;
+  transition: .3s;
+}
+
+.booking-details input:focus {
+  border-color: #2563eb;
+}
+
+.booking-summary {
+  margin-top: 30px;
+  background: #f8fafc;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.booking-summary h3 {
+  margin-bottom: 20px;
+  color: #111827;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
+  color: #374151;
+}
+
+.summary-row.total {
+  font-size: 22px;
+  font-weight: bold;
+  color: #111827;
+  border-top: 1px solid #d1d5db;
+  padding-top: 15px;
+}
+
+.continue-btn {
+  width: 100%;
+  margin-top: 25px;
+  padding: 16px;
+  border: none;
+  border-radius: 10px;
+  background: #2563eb;
+  color: white;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: .3s;
+}
+
+.continue-btn:hover {
+  background: #1d4ed8;
+}
+
+.continue-btn:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+  .booking-card {
+    grid-template-columns: 1fr;
+  }
+
+  .booking-card img {
+    height: 280px;
+  }
+
+  .booking-details h2 {
+    font-size: 28px;
+  }
+
+  .booking-details p {
+    font-size: 20px;
+  }
+}
