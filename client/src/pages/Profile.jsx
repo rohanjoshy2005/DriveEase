@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { useAuth } from "../context/AuthContext";
 import { getProfile, updateProfile } from "../services/api";
 import "../styles/profile.css";
 
 function Profile() {
+  const { setUser: setAuthUser } = useAuth();
   const [user, setUser] = useState({
     name: "",
     email: "",
@@ -44,26 +46,40 @@ function Profile() {
     }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    try {
-      setSaving(true);
+  try {
+    setSaving(true);
 
-      const res = await updateProfile(user);
+    const res = await updateProfile(user);
 
-      localStorage.setItem(
-        "user",
-        JSON.stringify(res.data.user)
-      );
+    // Update the local form state
+    setUser({
+      name: res.data.user.name || "",
+      email: res.data.user.email || "",
+      phone: res.data.user.phone || "",
+      address: res.data.user.address || "",
+      drivingLicenseNumber:
+        res.data.user.drivingLicenseNumber || "",
+    });
 
-      alert("Profile updated successfully.");
-    } catch (err) {
-      alert(err.response?.data?.message || "Update failed.");
-    } finally {
-      setSaving(false);
-    }
-  };
+    // Update AuthContext
+    setAuthUser(res.data.user);
+
+    // Keep localStorage in sync
+    localStorage.setItem(
+      "user",
+      JSON.stringify(res.data.user)
+    );
+
+    alert("Profile updated successfully.");
+  } catch (err) {
+    alert(err.response?.data?.message || "Update failed.");
+  } finally {
+    setSaving(false);
+  }
+};
 
   if (loading) {
     return (

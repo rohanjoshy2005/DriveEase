@@ -1,9 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  getUsers,
-  deleteUser,
-  updateUserStatus,
-} from "../../services/api";
+import AdminAPI from "../../services/adminApi";
 import "./admin.css";
 
 function UsersAdmin() {
@@ -12,10 +8,12 @@ function UsersAdmin() {
 
   const loadUsers = async () => {
     try {
-      const res = await getUsers();
+      setLoading(true);
+      const res = await AdminAPI.get("/users");
       setUsers(res.data.users || []);
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to load users");
+      console.error(err);
+      alert(err.response?.data?.message || "Failed to load users.");
     } finally {
       setLoading(false);
     }
@@ -25,34 +23,33 @@ function UsersAdmin() {
     loadUsers();
   }, []);
 
-  const handleDelete = async (id) => {
+  const deleteUser = async (id) => {
     if (!window.confirm("Delete this user?")) return;
-    try {
-      await deleteUser(id);
-      loadUsers();
-    } catch (err) {
-      alert(err.response?.data?.message || "Delete failed");
-    }
-  };
 
-  const handleToggle = async (user) => {
     try {
-      await updateUserStatus(user._id, !user.isBlocked);
-      loadUsers();
+      await AdminAPI.delete(`/users/${id}`);
+      setUsers((prev) => prev.filter((u) => u._id !== id));
     } catch (err) {
-      alert(err.response?.data?.message || "Update failed");
+      console.error(err);
+      alert(err.response?.data?.message || "Failed to delete user.");
     }
   };
 
   if (loading) {
-    return <div className="admin-page"><h2>Loading...</h2></div>;
+    return (
+      <div className="admin-page">
+        <h2>Loading Users...</h2>
+      </div>
+    );
   }
 
   return (
     <div className="admin-page">
-      <div className="admin-header">
-        <h1>Manage Users</h1>
-        <p>Total Users : {users.length}</p>
+      <div className="admin-header-row">
+        <div>
+          <h1>Users Management</h1>
+          <p>Total Users: {users.length}</p>
+        </div>
       </div>
 
       <div className="table-wrapper">
@@ -65,7 +62,8 @@ function UsersAdmin() {
               <th>Role</th>
               <th>License</th>
               <th>Status</th>
-              <th>Actions</th>
+              <th>Joined</th>
+              <th>Action</th>
             </tr>
           </thead>
 
@@ -75,30 +73,32 @@ function UsersAdmin() {
                 <td>{user.name}</td>
                 <td>{user.email}</td>
                 <td>{user.phone || "-"}</td>
-                <td>{user.isAdmin ? "Admin" : "User"}</td>
-                <td>{user.isLicenseVerified ? "Verified" : "Pending"}</td>
+                <td>{user.isAdmin ? "Admin" : "Customer"}</td>
                 <td>
-                  <span className={`status ${user.isBlocked ? "maintenance" : "available"}`}>
-                    {user.isBlocked ? "Blocked" : "Active"}
-                  </span>
+                  {user.isLicenseVerified ? (
+                    <span className="status available">Verified</span>
+                  ) : (
+                    <span className="status pending">Pending</span>
+                  )}
+                </td>
+                <td>
+                  {user.isBlocked ? (
+                    <span className="status cancelled">Blocked</span>
+                  ) : (
+                    <span className="status available">Active</span>
+                  )}
+                </td>
+                <td>
+                  {new Date(user.createdAt).toLocaleDateString()}
                 </td>
                 <td>
                   {!user.isAdmin && (
-                    <>
-                      <button
-                        className="edit-btn"
-                        onClick={() => handleToggle(user)}
-                      >
-                        {user.isBlocked ? "Unblock" : "Block"}
-                      </button>
-
-                      <button
-                        className="delete-btn"
-                        onClick={() => handleDelete(user._id)}
-                      >
-                        Delete
-                      </button>
-                    </>
+                    <button
+                      className="delete-btn"
+                      onClick={() => deleteUser(user._id)}
+                    >
+                      Delete
+                    </button>
                   )}
                 </td>
               </tr>

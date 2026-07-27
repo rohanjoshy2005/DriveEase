@@ -4,14 +4,9 @@ import "../styles/cars.css";
 const BASE_URL = "http://localhost:5000";
 
 function CarCard({ car }) {
-  console.log("==================================");
-  console.log("CAR OBJECT:", car);
-
   let image = "";
 
   if (Array.isArray(car.images) && car.images.length > 0) {
-    console.log("Images Array:", car.images);
-
     if (typeof car.images[0] === "string") {
       image = car.images[0].startsWith("http")
         ? car.images[0]
@@ -25,13 +20,20 @@ function CarCard({ car }) {
       : `${BASE_URL}${car.image}`;
   }
 
-  console.log("Resolved Image:", image);
-
   const id = car.id || car._id;
 
-  const status =
-    car.status ??
-    (car.available ? "Available" : "Booked");
+  // ==========================================
+  // Status Logic
+  // ==========================================
+  let status = "Available";
+
+  if (car.status === "Maintenance") {
+    status = "Maintenance";
+  } else if (car.available === false) {
+    status = "Booked";
+  } else {
+    status = "Available";
+  }
 
   const statusClass = status
     .toLowerCase()
@@ -58,7 +60,6 @@ function CarCard({ car }) {
           alt={`${car.brand} ${car.model}`}
           className="car-image"
           onError={(e) => {
-            console.log("Image failed:", image);
             e.target.src =
               "https://placehold.co/600x400?text=No+Image";
           }}
@@ -96,18 +97,21 @@ function CarCard({ car }) {
             <small>/day</small>
           </div>
 
-          <Link
-            to={`/cars/${id}`}
-            className={`rent-btn ${
-              status !== "Available"
-                ? "disabled"
-                : ""
-            }`}
-          >
-            {status === "Available"
-              ? "Rent Now"
-              : status}
-          </Link>
+          {status === "Available" ? (
+            <Link
+              to={`/cars/${id}`}
+              className="rent-btn"
+            >
+              Rent Now
+            </Link>
+          ) : (
+            <button
+              className={`rent-btn disabled ${statusClass}`}
+              disabled
+            >
+              {status}
+            </button>
+          )}
         </div>
       </div>
     </div>

@@ -5,17 +5,15 @@ import {
   useEffect,
 } from "react";
 
-import {
-  adminLogin,
-  getProfile,
-} from "../services/api";
+import { adminLogin } from "../services/api";
+import AdminAPI from "../services/adminApi";
 
 const AdminAuthContext = createContext();
 
 export function AdminAuthProvider({ children }) {
   const [admin, setAdmin] = useState(() => {
-    const saved = localStorage.getItem("adminUser");
-    return saved ? JSON.parse(saved) : null;
+    const savedAdmin = localStorage.getItem("adminUser");
+    return savedAdmin ? JSON.parse(savedAdmin) : null;
   });
 
   const [token, setToken] = useState(() => {
@@ -23,6 +21,10 @@ export function AdminAuthProvider({ children }) {
   });
 
   const [loading, setLoading] = useState(true);
+
+  // ==========================================
+  // Load Admin Profile
+  // ==========================================
 
   useEffect(() => {
     const loadAdmin = async () => {
@@ -32,7 +34,7 @@ export function AdminAuthProvider({ children }) {
       }
 
       try {
-        const res = await getProfile();
+        const res = await AdminAPI.get("/auth/me");
 
         if (!res.data.user.isAdmin) {
           throw new Error("Unauthorized");
@@ -45,6 +47,8 @@ export function AdminAuthProvider({ children }) {
           JSON.stringify(res.data.user)
         );
       } catch (err) {
+        console.error(err);
+
         localStorage.removeItem("adminToken");
         localStorage.removeItem("adminUser");
 
@@ -57,6 +61,10 @@ export function AdminAuthProvider({ children }) {
 
     loadAdmin();
   }, [token]);
+
+  // ==========================================
+  // Admin Login
+  // ==========================================
 
   const login = async (credentials) => {
     const res = await adminLogin(credentials);
@@ -76,6 +84,10 @@ export function AdminAuthProvider({ children }) {
 
     return res.data.user;
   };
+
+  // ==========================================
+  // Admin Logout
+  // ==========================================
 
   const logout = () => {
     localStorage.removeItem("adminToken");

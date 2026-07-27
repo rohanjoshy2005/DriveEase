@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "http://localhost:5000/api",
+  baseURL: "http://10.168.140.63:5000/api",
   headers: {
     "Content-Type": "application/json",
   },
@@ -11,13 +11,13 @@ const API = axios.create({
 // Attach JWT Automatically
 // =========================================
 
+// =========================================
+// Attach JWT Automatically
+// =========================================
+
 API.interceptors.request.use(
   (config) => {
-    // Always prefer admin token if it exists
-    const adminToken = localStorage.getItem("adminToken");
-    const userToken = localStorage.getItem("token");
-
-    const token = adminToken || userToken;
+    const token = localStorage.getItem("token");
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -25,14 +25,16 @@ API.interceptors.request.use(
 
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => {
+    return Promise.reject(error);
+  }
 );
 
 // =========================================
 // Normalize Backend Car Object
 // =========================================
 
-const BASE_URL = "http://localhost:5000";
+const BASE_URL = "http://10.168.140.63:5000";
 
 const normalizeCar = (car) => {
   if (!car) return car;

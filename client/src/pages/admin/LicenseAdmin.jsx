@@ -1,149 +1,133 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import AdminAPI from "../../services/adminApi";
 import "./admin.css";
 
+const BASE_URL = "http://localhost:5000";
+
 function LicenseAdmin() {
-  const [licenses, setLicenses] = useState([
-    {
-      id: 1,
-      customer: "Rahul Sharma",
-      licenseNo: "DL0420181234567",
-      uploaded: "2026-07-01",
-      status: "Pending",
-    },
-    {
-      id: 2,
-      customer: "Priya Nair",
-      licenseNo: "KL0720196543210",
-      uploaded: "2026-07-02",
-      status: "Approved",
-    },
-    {
-      id: 3,
-      customer: "Arjun Patel",
-      licenseNo: "GJ0120209988776",
-      uploaded: "2026-07-03",
-      status: "Rejected",
-    },
-    {
-      id: 4,
-      customer: "Sneha Verma",
-      licenseNo: "MH1420214455667",
-      uploaded: "2026-07-04",
-      status: "Pending",
-    },
-  ]);
+  const [licenses, setLicenses] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const updateStatus = (id, status) => {
-    setLicenses(
-      licenses.map((license) =>
-        license.id === id
-          ? { ...license, status }
-          : license
-      )
-    );
-  };
-
-  const deleteLicense = (id) => {
-    if (window.confirm("Delete this license record?")) {
-      setLicenses(
-        licenses.filter((license) => license.id !== id)
-      );
+  const loadLicenses = async () => {
+    try {
+      setLoading(true);
+      const res = await AdminAPI.get("/licenses");
+      setLicenses(res.data.licenses || []);
+    } catch (err) {
+      console.error(err);
+      alert(err.response?.data?.message || "Failed to load licenses.");
+    } finally {
+      setLoading(false);
     }
   };
 
+  useEffect(() => {
+    loadLicenses();
+  }, []);
+
+  const updateLicense = async (id, status) => {
+    try {
+      await AdminAPI.put(`/licenses/${id}`, {
+        status,
+      });
+
+      setLicenses((prev) =>
+        prev.map((item) =>
+          item._id === id ? { ...item, status } : item
+        )
+      );
+    } catch (err) {
+      console.error(err);
+      alert(err.response?.data?.message || "Failed to update license.");
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="admin-page">
+        <h2>Loading Licenses...</h2>
+      </div>
+    );
+  }
+
   return (
     <div className="admin-page">
-
-      <div className="admin-header">
-        <h1>Driving License Verification</h1>
-        <p>Total Applications : {licenses.length}</p>
+      <div className="admin-header-row">
+        <div>
+          <h1>License Verification</h1>
+          <p>Total Requests: {licenses.length}</p>
+        </div>
       </div>
 
       <div className="table-wrapper">
-
         <table className="admin-table">
-
           <thead>
             <tr>
-              <th>ID</th>
-              <th>Customer</th>
-              <th>License Number</th>
-              <th>Uploaded On</th>
+              <th>User</th>
+              <th>Email</th>
+              <th>License</th>
               <th>Status</th>
-              <th width="300">Actions</th>
+              <th>Verify</th>
             </tr>
           </thead>
 
           <tbody>
+            {licenses.map((item) => (
+              <tr key={item._id}>
+                <td>{item.user?.name || "-"}</td>
 
-            {licenses.map((license) => (
+                <td>{item.user?.email || "-"}</td>
 
-              <tr key={license.id}>
-
-                <td>{license.id}</td>
-
-                <td>{license.customer}</td>
-
-                <td>{license.licenseNo}</td>
-
-                <td>{license.uploaded}</td>
+                <td>
+                  {item.image ? (
+                    <a
+                      href={`${BASE_URL}${item.image}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      View License
+                    </a>
+                  ) : (
+                    "No Image"
+                  )}
+                </td>
 
                 <td>
                   <span
-                    className={`status ${
-                      license.status === "Approved"
-                        ? "available"
-                        : license.status === "Pending"
-                        ? "booked"
-                        : "maintenance"
-                    }`}
+                    className={`status ${String(
+                      item.status || "Pending"
+                    ).toLowerCase()}`}
                   >
-                    {license.status}
+                    {item.status || "Pending"}
                   </span>
                 </td>
 
                 <td>
-
                   <select
-                    value={license.status}
+                    value={item.status || "Pending"}
                     onChange={(e) =>
-                      updateStatus(
-                        license.id,
+                      updateLicense(
+                        item._id,
                         e.target.value
                       )
                     }
-                    style={{
-                      padding: "8px",
-                      borderRadius: "8px",
-                      marginRight: "10px",
-                    }}
                   >
-                    <option>Pending</option>
-                    <option>Approved</option>
-                    <option>Rejected</option>
+                    <option value="Pending">
+                      Pending
+                    </option>
+                    <option value="Approved">
+                      Approved
+                    </option>
+                    <option value="Rejected">
+                      Rejected
+                    </option>
                   </select>
-
-                  <button
-                    className="delete-btn"
-                    onClick={() =>
-                      deleteLicense(license.id)
-                    }
-                  >
-                    Delete
-                  </button>
-
                 </td>
-
               </tr>
-
             ))}
-
           </tbody>
-
         </table>
-
       </div>
-
     </div>
   );
 }

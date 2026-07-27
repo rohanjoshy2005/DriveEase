@@ -1,3 +1,5 @@
+import { FaEdit, FaTrash } from "react-icons/fa";
+
 function CarTable({
   cars,
   onEdit,
@@ -9,14 +11,9 @@ function CarTable({
         <thead>
           <tr>
             <th>Image</th>
-            <th>Brand</th>
-            <th>Model</th>
-            <th>Category</th>
-            <th>Fuel</th>
-            <th>Transmission</th>
-            <th>Seats</th>
+            <th>Car Details</th>
+            <th>Specifications</th>
             <th>Price / Day</th>
-            <th>Rating</th>
             <th>Status</th>
             <th>Actions</th>
           </tr>
@@ -25,20 +22,17 @@ function CarTable({
         <tbody>
           {cars.length === 0 ? (
             <tr>
-              <td
-                colSpan="11"
-                className="empty-table"
-              >
+              <td colSpan={6} className="empty-table">
                 No Cars Found
               </td>
             </tr>
           ) : (
             cars.map((car) => {
               const image =
-                Array.isArray(car.images) &&
-                car.images.length > 0
+                car.images?.length > 0
                   ? car.images[0]
-                  : car.image;
+                  : car.image ||
+                    "https://via.placeholder.com/80x55?text=Car";
 
               return (
                 <tr key={car._id}>
@@ -51,25 +45,25 @@ function CarTable({
                   </td>
 
                   <td>
-                    <strong>{car.brand}</strong>
-                  </td>
-
-                  <td>{car.model}</td>
-
-                  <td>{car.category}</td>
-
-                  <td>{car.fuel}</td>
-
-                  <td>{car.transmission}</td>
-
-                  <td>{car.seats}</td>
-
-                  <td>
-                    ₹{Number(car.price).toLocaleString()}
+                    <div className="car-info">
+                      <h4>{car.brand}</h4>
+                      <p>{car.model}</p>
+                    </div>
                   </td>
 
                   <td>
-                    ⭐ {car.rating || 0}
+                    <div className="specs">
+                      <span>{car.category}</span>
+                      <span>{car.fuel}</span>
+                      <span>{car.transmission}</span>
+                      <span>{car.seats} Seats</span>
+                    </div>
+                  </td>
+
+                  <td>
+                    <strong>
+                      ₹{Number(car.price).toLocaleString()}
+                    </strong>
                   </td>
 
                   <td>
@@ -85,17 +79,19 @@ function CarTable({
                   <td>
                     <div className="action-buttons">
                       <button
-                        className="edit-btn"
+                        className="icon-btn edit-btn"
                         onClick={() => onEdit(car)}
+                        title="Edit"
                       >
-                        ✏ Edit
+                        <FaEdit />
                       </button>
 
                       <button
-                        className="delete-btn"
+                        className="icon-btn delete-btn"
                         onClick={() => onDelete(car)}
+                        title="Delete"
                       >
-                        🗑 Delete
+                        <FaTrash />
                       </button>
                     </div>
                   </td>

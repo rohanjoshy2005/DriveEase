@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { useCars } from "../context/CarsContext";
 import { createBooking } from "../services/api";
 import "../styles/payment.css";
 
@@ -7,6 +8,7 @@ import "../styles/payment.css";
 
 function Payment() {
   const navigate = useNavigate();
+  const { fetchCars } = useCars();
   const { state } = useLocation();
 
   if (!state) {
@@ -45,25 +47,29 @@ const confirmBooking = async () => {
   try {
     setLoading(true);
 
-    await createBooking({
-      carId: car._id || car.id,
-      pickupLocation: customer.pickupLocation,
-      dropoffLocation: customer.returnLocation,
-      pickupDate,
-      returnDate,
-      paymentMethod:
-  method === "Credit Card" ||
-  method === "Debit Card"
-    ? "Card"
-    : method === "Cash on Pickup"
-    ? "Cash"
-    : method,
-      driverRequired: false,
-      specialRequest:
-        customer.specialRequest || "",
-    });
+   await createBooking({
+  carId: car._id || car.id,
+  pickupLocation: customer.pickupLocation,
+  dropoffLocation: customer.returnLocation,
+  pickupDate,
+  returnDate,
+  paymentMethod:
+    method === "Credit Card" ||
+    method === "Debit Card"
+      ? "Card"
+      : method === "Cash on Pickup"
+      ? "Cash"
+      : method,
+  driverRequired: false,
+  specialRequest:
+    customer.specialRequest || "",
+});
+await fetchCars();
 
-    navigate("/booking-success", {
+// Refresh cars immediately
+await fetchCars();
+
+navigate("/booking-success", {
       state: {
         car,
         customer,

@@ -1,4 +1,10 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+
 import {
   loginUser,
   registerUser,
@@ -18,6 +24,10 @@ export function AuthProvider({ children }) {
   });
 
   const [loading, setLoading] = useState(true);
+
+  // ==========================================
+  // Load Customer Profile
+  // ==========================================
 
   useEffect(() => {
     const loadUser = async () => {
@@ -51,12 +61,17 @@ export function AuthProvider({ children }) {
     loadUser();
   }, [token]);
 
+  // ==========================================
+  // Customer Login
+  // ==========================================
+
   const login = async (credentials) => {
     const res = await loginUser(credentials);
 
     const { token, user } = res.data;
 
     localStorage.setItem("token", token);
+
     localStorage.setItem(
       "user",
       JSON.stringify(user)
@@ -67,6 +82,10 @@ export function AuthProvider({ children }) {
 
     return user;
   };
+
+  // ==========================================
+  // Customer Register
+  // ==========================================
 
   const register = async (data) => {
     const res = await registerUser(data);
@@ -89,6 +108,10 @@ export function AuthProvider({ children }) {
     return res.data;
   };
 
+  // ==========================================
+  // Customer Logout
+  // ==========================================
+
   const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -97,19 +120,19 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
-  const value = {
-    user,
-    token,
-    loading,
-    isAuthenticated: !!token,
-    login,
-    register,
-    logout,
-    setUser,
-  };
-
   return (
-    <AuthContext.Provider value={value}>
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        loading,
+        isAuthenticated: !!token,
+        login,
+        register,
+        logout,
+        setUser,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

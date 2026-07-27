@@ -9,10 +9,9 @@ import {
 import {
   getCars,
   getCarById,
-  addCar,
-  updateCar,
-  deleteCar,
 } from "../services/api";
+
+import AdminAPI from "../services/adminApi";
 
 const CarsContext = createContext();
 
@@ -21,47 +20,72 @@ export function CarsProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // ===============================
+  // Fetch All Cars
+  // ===============================
   const fetchCars = useCallback(async () => {
     try {
       setLoading(true);
+
       const res = await getCars();
+
       setCars(Array.isArray(res.data.cars) ? res.data.cars : []);
-setError("");
+      setError("");
     } catch (e) {
-      setError(e.response?.data?.message || "Failed to load cars.");
+      setError(
+        e.response?.data?.message || "Failed to load cars."
+      );
     } finally {
       setLoading(false);
     }
   }, []);
 
+  // ===============================
+  // Load Cars Once
+  // ===============================
   useEffect(() => {
     fetchCars();
   }, [fetchCars]);
 
+  // ===============================
+  // Get Single Car
+  // ===============================
   const fetchCar = async (id) => {
     const res = await getCarById(id);
     return res.data.car;
   };
 
+  // ===============================
+  // Build FormData
+  // ===============================
   const buildFormData = (car) => {
     const fd = new FormData();
 
     fd.append("name", car.name || `${car.brand} ${car.model}`);
-    fd.append("brand", car.brand);
-    fd.append("model", car.model);
-    fd.append("registrationNumber", car.registrationNumber);
-    fd.append("category", car.category);
+    fd.append("brand", car.brand || "");
+    fd.append("model", car.model || "");
+    fd.append(
+      "registrationNumber",
+      car.registrationNumber || ""
+    );
+    fd.append("category", car.category || "");
     fd.append("description", car.description || "");
-    fd.append("pricePerDay", car.price);
-    fd.append("fuelType", car.fuel);
-    fd.append("transmission", car.transmission);
-    fd.append("seats", car.seats);
-    fd.append("available", car.status === "Available");
+    fd.append("pricePerDay", car.price || car.pricePerDay || 0);
+    fd.append("fuelType", car.fuel || car.fuelType || "");
+    fd.append(
+      "transmission",
+      car.transmission || ""
+    );
+    fd.append("seats", car.seats || 0);
+    fd.append(
+      "available",
+      car.status === "Available" || car.available
+    );
     fd.append("featured", car.featured || false);
 
     if (Array.isArray(car.images)) {
       car.images.forEach((img) => {
-        if (img.file instanceof File) {
+        if (img?.file instanceof File) {
           fd.append("images", img.file);
         }
       });
@@ -70,23 +94,51 @@ setError("");
     return fd;
   };
 
+  // ===============================
+  // Create Car
+  // ===============================
   const createCar = async (car) => {
-    const res = await addCar(buildFormData(car));
-    setCars((prev) => [res.data.car, ...prev]);
-    return res.data.car;
-  };
-
-  const editCar = async (id, car) => {
-    const res = await updateCar(id, buildFormData(car));
-    setCars((prev) =>
-      prev.map((c) => (c._id === id ? res.data.car : c))
+    const res = await AdminAPI.post(
+      "/cars",
+      buildFormData(car),
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }
     );
+
+    await fetchCars();
+
     return res.data.car;
   };
 
+  // ===============================
+  // Update Car
+  // ===============================
+  const editCar = async (id, car) => {
+    const res = await AdminAPI.put(
+      `/cars/${id}`,
+      buildFormData(car),
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+
+    await fetchCars();
+
+    return res.data.car;
+  };
+
+  // ===============================
+  // Delete Car
+  // ===============================
   const removeCar = async (id) => {
-    await deleteCar(id);
-    setCars((prev) => prev.filter((c) => c._id !== id));
+    await AdminAPI.delete(`/cars/${id}`);
+
+    await fetchCars();
   };
 
   return (

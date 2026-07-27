@@ -1,13 +1,11 @@
 import { useMemo, useState } from "react";
 import { useCars } from "../../context/CarsContext";
-
-import "./admin.css";
-
 import FilterBar from "./components/FilterBar";
 import CarTable from "./components/CarTable";
 import CarModal from "./components/CarModal";
 import DeleteModal from "./components/DeleteModal";
 import Pagination from "./components/Pagination";
+import "./admin.css";
 
 function CarsAdmin() {
   const {
@@ -22,35 +20,32 @@ function CarsAdmin() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [status, setStatus] = useState("All");
-
   const [page, setPage] = useState(1);
-  const perPage = 5;
 
   const [showModal, setShowModal] = useState(false);
   const [editingCar, setEditingCar] = useState(null);
   const [deleteCar, setDeleteCar] = useState(null);
 
+  const perPage = 6;
+
   const filteredCars = useMemo(() => {
     return cars.filter((car) => {
-      const keyword = search.toLowerCase();
+      const q = search.toLowerCase();
+      const okSearch =
+        car.brand.toLowerCase().includes(q) ||
+        car.model.toLowerCase().includes(q);
 
-      const matchesSearch =
-        car.brand.toLowerCase().includes(keyword) ||
-        car.model.toLowerCase().includes(keyword);
-
-      const matchesCategory =
+      const okCategory =
         category === "All" ||
         car.category === category;
 
-      const matchesStatus =
-        status === "All" ||
-        (car.status || "Available") === status;
+      const carStatus = car.status || (car.available ? "Available" : "Booked");
 
-      return (
-        matchesSearch &&
-        matchesCategory &&
-        matchesStatus
-      );
+      const okStatus =
+        status === "All" ||
+        carStatus === status;
+
+      return okSearch && okCategory && okStatus;
     });
   }, [cars, search, category, status]);
 
@@ -64,61 +59,26 @@ function CarsAdmin() {
     page * perPage
   );
 
-  const openAddModal = () => {
+  const saveCar = async (data) => {
+    if (editingCar) {
+      await editCar(editingCar._id, data);
+    } else {
+      await createCar(data);
+    }
+
+    setShowModal(false);
     setEditingCar(null);
-    setShowModal(true);
   };
 
-  const openEditModal = (car) => {
-    setEditingCar(car);
-    setShowModal(true);
-  };
-
-  const saveCar = async (carData) => {
-    try {
-      if (editingCar) {
-        await editCar(editingCar._id, carData);
-
-        alert("Car updated successfully.");
-      } else {
-        await createCar(carData);
-
-        alert("Car added successfully.");
-      }
-
-      setShowModal(false);
-      setEditingCar(null);
-    } catch (err) {
-      console.error(err);
-
-      alert(
-        err.response?.data?.message ||
-          "Failed to save car."
-      );
-    }
-  };
-
-  const confirmDelete = async () => {
-    try {
-      await removeCar(deleteCar._id);
-
-      alert("Car deleted successfully.");
-
-      setDeleteCar(null);
-    } catch (err) {
-      console.error(err);
-
-      alert(
-        err.response?.data?.message ||
-          "Failed to delete car."
-      );
-    }
+  const deleteSelected = async () => {
+    await removeCar(deleteCar._id);
+    setDeleteCar(null);
   };
 
   if (loading) {
     return (
       <div className="admin-page">
-        <h2>Loading cars...</h2>
+        <h2>Loading Cars...</h2>
       </div>
     );
   }
@@ -133,21 +93,21 @@ function CarsAdmin() {
 
   return (
     <div className="admin-page">
+
       <div className="admin-header-row">
         <div>
           <h1>Cars Management</h1>
-
-          <p>
-            {cars.length} Cars •{" "}
-            {filteredCars.length} Showing
-          </p>
+          <p>{cars.length} Cars</p>
         </div>
 
         <button
           className="add-btn"
-          onClick={openAddModal}
+          onClick={() => {
+            setEditingCar(null);
+            setShowModal(true);
+          }}
         >
-          + Add New Car
+          + Add Car
         </button>
       </div>
 
@@ -162,7 +122,10 @@ function CarsAdmin() {
 
       <CarTable
         cars={displayedCars}
-        onEdit={openEditModal}
+        onEdit={(car) => {
+          setEditingCar(car);
+          setShowModal(true);
+        }}
         onDelete={setDeleteCar}
       />
 
@@ -187,7 +150,7 @@ function CarsAdmin() {
         <DeleteModal
           car={deleteCar}
           onClose={() => setDeleteCar(null)}
-          onDelete={confirmDelete}
+          onDelete={deleteSelected}
         />
       )}
     </div>

@@ -71,7 +71,10 @@ export const createBooking = asyncHandler(async (req, res) => {
 
   car.totalBookings += 1;
 
-  await car.save();
+// Mark the car as unavailable immediately after booking
+car.available = false;
+
+await car.save();
 
   res.status(201).json({
     success: true,
